@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#176b55">
+<meta name="description" content="Aqlli Hayot — bilim, mantiq, tabiat va moliyaviy savodxonlik o‘yini.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Aqlli Hayot</title>
+<style>
+:root{color-scheme:light;--green:#176b55;--ink:#18342d;--muted:#60756e;--paper:#f3f8f5;--white:#fff;--gold:#f4bd4f}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:linear-gradient(150deg,#e4f4ec,#f8fbf8 55%,#fff4d9);color:var(--ink);min-height:100vh}
+main{width:min(760px,100%);margin:auto;padding:22px 16px 44px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:1.35rem;font-weight:850;color:var(--green)}.score{background:#fff;border:1px solid #dce9e1;border-radius:30px;padding:9px 14px;font-weight:750}
+.hero{padding:26px 4px 18px}.hero h1{font-size:clamp(2rem,8vw,3.4rem);line-height:1.05;margin:8px 0;color:var(--green)}.hero p{color:var(--muted);font-size:1.04rem;line-height:1.55}
+.panel{background:var(--white);border:1px solid #e0ebe4;border-radius:22px;padding:20px;box-shadow:0 10px 30px #1c563514;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.category{border:1px solid #dce9e1;background:#fbfdfb;border-radius:17px;padding:17px 13px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;min-height:116px}.category:active,.answer:active{transform:scale(.98)}.emoji{font-size:1.8rem;display:block;margin-bottom:8px}.category strong{display:block}.category small{color:var(--muted)}
+button{touch-action:manipulation}.primary{background:var(--green);color:white;border:0;border-radius:14px;padding:13px 18px;font:700 1rem inherit;cursor:pointer}.secondary{background:#edf5f0;color:var(--green);border:1px solid #d4e5da;border-radius:14px;padding:12px 16px;font:700 1rem inherit;cursor:pointer}
+h2{margin:0 0 12px}.question{font-size:1.2rem;font-weight:750;line-height:1.4;margin:16px 0}.answers{display:grid;gap:10px}.answer{padding:14px;text-align:left;border:1px solid #dce9e1;background:#fff;border-radius:13px;font:inherit;cursor:pointer}.answer.correct{border-color:#249568;background:#e7f7ef}.answer.wrong{border-color:#d46b5d;background:#fff0ed}.answer:disabled{cursor:default}.row{display:flex;justify-content:space-between;gap:10px;align-items:center}.muted{color:var(--muted)}.progress{height:8px;background:#e8f0eb;border-radius:20px;overflow:hidden;margin:14px 0}.progress span{height:100%;display:block;background:var(--gold);width:0;transition:width .2s}.hidden{display:none}.result{text-align:center;padding:24px 8px}.result .big{font-size:3rem}.foot{text-align:center;color:var(--muted);font-size:.85rem;padding:14px}
+@media(max-width:430px){.grid{grid-template-columns:1fr 1fr}.category{padding:14px 10px;min-height:108px}}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="brand">🌱 Aqlli Hayot</div><div class="score">⭐ Ball: <span id="total">0</span></div></header>
+<section class="hero"><div>O‘yna · O‘rgan · Rivojlan</div><h1>Bilimingni sinab ko‘r!</h1><p>Har kuni yangi bilimlar, mantiqiy savollar va foydali odatlar. Internet bo‘lmasa ham o‘ynash mumkin.</p></section>
+<section id="home" class="panel"><h2>Bo‘limni tanlang</h2><div class="grid">
+<button class="category" data-cat="logic"><span class="emoji">🧠</span><strong>Mantiq</strong><small>Aqlni charxla</small></button>
+<button class="category" data-cat="nature"><span class="emoji">🌳</span><strong>Tabiat</strong><small>Sayyorani asra</small></button>
+<button class="category" data-cat="money"><span class="emoji">💰</span><strong>Moliyaviy bilim</strong><small>Reja va tejash</small></button>
+<button class="category" data-cat="general"><span class="emoji">📚</span><strong>Umumiy bilim</strong><small>Yangi narsalarni bil</small></button>
+</div></section>
+<section id="game" class="panel hidden"><div class="row"><span id="categoryName" class="muted">Mantiq</span><span id="counter">1/5</span></div><div class="progress"><span id="bar"></span></div><div id="question" class="question"></div><div id="answers" class="answers"></div><p id="feedback" aria-live="polite" class="muted"></p><button id="next" class="primary hidden">Keyingi savol</button></section>
+<section id="result" class="panel hidden"><div class="result"><div class="big">🏆</div><h2>Barakalla!</h2><p id="resultText"></p><button id="again" class="primary">Bosh sahifaga qaytish</button></div></section>
+<div class="foot">Aqlli Hayot · Bilim — eng yaxshi sarmoya.</div>
+</main>
+<script>
+const sets={
+logic:{name:"🧠 Mantiq",q:[
+["Qaysi son keyingi: 2, 4, 6, 8, ...?",["9","10","12"],1,"Sonlar har safar 2 taga oshmoqda."],
+["Bir haftada necha kun bor?",["5","7","10"],1,"Bir haftada 7 kun bor."],
+["Uchta olma bor edi, bittasini olding. Senda nechta olma bor?",["1","2","3"],0,"Bittasini olganing uchun senda 1 ta."],
+["Qaysi biri ortiqcha: doira, kvadrat, olma?",["Doira","Kvadrat","Olma"],2,"Olma geometrik shakl emas."],
+["Ertaga payshanba bo‘lsa, bugun qaysi kun?",["Seshanba","Chorshanba","Juma"],1,"Payshanbadan bir kun oldin — chorshanba."]
+]},
+nature:{name:"🌳 Tabiat",q:[
+["Daraxtlar havoga qaysi gazni chiqaradi?",["Kislorod","Tutun","Azot"],0,"Fotosintez vaqtida o‘simliklar kislorod chiqaradi."],
+["Suvni tejashning yaxshi usuli qaysi?",["Jo‘mrakni ochiq qoldirish","Keraksiz payt jo‘mrakni yopish","Suvni oqizish"],1,"Suvdan oqilona foydalanish muhim."],
+["Chiqindini qayta ishlash nimaga yordam beradi?",["Tabiatni asrashga","Ko‘proq chiqindi qilishga","Suvni ifloslashga"],0,"Qayta ishlash resurslarni tejaydi."],
+["Quyosh — bu nima?",["Sayyora","Yulduz","Oy"],1,"Quyosh bizga yorug‘lik va issiqlik beradigan yulduz."],
+["O‘simlik o‘sishi uchun nimalar kerak?",["Suv va yorug‘lik","Faqat tosh","Plastik"],0,"Suv, yorug‘lik, havo va oziqa zarur."]
+]},
+money:{name:"💰 Moliyaviy bilim",q:[
+["Pulni tejash nimani anglatadi?",["Hammasini darhol sarflash","Kelajak uchun bir qismini saqlash","Pulni yo‘qotish"],1,"Tejash — kelajakdagi maqsadlar uchun pul ajratish."],
+["Xarid qilishdan oldin nima foydali?",["Narxlarni solishtirish","Shoshilib olish","Rejasiz xarid"],0,"Solishtirish oqilona tanlov qilishga yordam beradi."],
+["Byudjet nima?",["Daromad va xarajat rejasi","O‘yinchoq","Faqat reklama"],0,"Byudjet pul qayerdan kelishi va qayerga ketishini ko‘rsatadi."],
+["Ehtiyojga misol qaysi?",["Ichimlik suvi","Yangi o‘yinchoq","Bezak"],0,"Suv kundalik zarur ehtiyojdir."],
+["Maqsad uchun pul yig‘ishda nima yordam beradi?",["Reja tuzish","Hisoblamaslik","Hammasini sarflash"],0,"Aniq reja maqsadga yetishni osonlashtiradi."]
+]},
+general:{name:"📚 Umumiy bilim",q:[
+["Yerning tabiiy yo‘ldoshi qaysi?",["Mars","Oy","Quyosh"],1,"Yerning tabiiy yo‘ldoshi — Oy."],
+["Bir metrda necha santimetr bor?",["10","100","1000"],1,"1 metr = 100 santimetr."],
+["O‘zbekiston poytaxti qaysi shahar?",["Samarqand","Buxoro","Toshkent"],2,"O‘zbekiston poytaxti — Toshkent."],
+["Asalarilar nima yig‘adi?",["Nektar","Qum","Tosh"],0,"Asalarilar gullardan nektar yig‘adi."],
+["Kompyuterning ma’lumot kiritish qurilmasi qaysi?",["Klaviatura","Monitor","Karnay"],0,"Klaviatura matn va buyruqlar kiritish uchun ishlatiladi."]
+]}
+};
+const $=id=>document.getElementById(id);let total=Number(localStorage.getItem("aqlliTotal")||0),deck=[],at=0,earned=0,locked=false;
+$("total").textContent=total;
+document.querySelectorAll("[data-cat]").forEach(b=>b.addEventListener("click",()=>start(b.dataset.cat)));
+function start(cat){deck=sets[cat].q;at=0;earned=0;$("home").classList.add("hidden");$("result").classList.add("hidden");$("game").classList.remove("hidden");$("categoryName").textContent=sets[cat].name;show()}
+function show(){locked=false;const q=deck[at];$("counter").textContent=(at+1)+"/"+deck.length;$("bar").style.width=(at/deck.length*100)+"%";$("question").textContent=q[0];$("feedback").textContent="";$("next").classList.add("hidden");$("answers").innerHTML="";q[1].forEach((a,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+a;b.addEventListener("click",()=>choose(i));$("answers").appendChild(b)})}
+function choose(i){if(locked)return;locked=true;const q=deck[at];[...$("answers").children].forEach((b,n)=>{b.disabled=true;if(n===q[2])b.classList.add("correct");if(n===i&&i!==q[2])b.classList.add("wrong")});if(i===q[2]){earned+=10;$("feedback").textContent="To‘g‘ri! +10 ball. "+q[3]}else{$("feedback").textContent="Bu safar to‘g‘ri emas. "+q[3]}$("next").textContent=at===deck.length-1?"Natijani ko‘rish":"Keyingi savol";$("next").classList.remove("hidden")}
+$("next").addEventListener("click",()=>{at++;if(at<deck.length)show();else finish()});
+function finish(){total+=earned;localStorage.setItem("aqlliTotal",String(total));$("total").textContent=total;$("game").classList.add("hidden");$("result").classList.remove("hidden");$("bar").style.width="100%";$("resultText").textContent="Bu bosqichda "+earned+" ball to‘pladingiz. Jami ball: "+total+"."}
+$("again").addEventListener("click",()=>{$("result").classList.add("hidden");$("home").classList.remove("hidden")});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script></body></html>
