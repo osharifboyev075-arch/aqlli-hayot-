@@ -1,0 +1,16 @@
+{
+  "name": "aqlli-hayot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aqlli Hayot Android ilovasi",
+  "scripts": {
+    "build:android": "mkdir -p www && cp index.html manifest.webmanifest sw.js www/ && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
