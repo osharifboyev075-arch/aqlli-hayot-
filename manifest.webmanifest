@@ -1,0 +1,11 @@
+{
+  "name": "Aqlli Hayot",
+  "short_name": "Aqlli Hayot",
+  "description": "Foydali bilimlar va mantiqiy savollar o‘yini",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f8f5",
+  "theme_color": "#176b55",
+  "lang": "uz"
+}
